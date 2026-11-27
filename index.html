@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard PSH v1 — Unit Pengajian Sepanjang Hayat KKBPCGP</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --primary:#1e3a5f;--secondary:#2d6a9f;--accent:#f0a500;
+    --light:#e8f4fd;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;
+    --bg:#f8fafc;--white:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;
+  }
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+  .hidden{display:none!important;}
+  /* NAVBAR */
+  .navbar{background:var(--primary);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+  .navbar-brand{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .navbar-brand .icon{font-size:24px;}
+  .navbar-brand .title{font-weight:700;font-size:16px;}
+  .navbar-brand .sub{font-size:11px;color:#93c5fd;}
+  .navbar-nav{display:flex;align-items:center;gap:8px;}
+  .navbar-nav a,.navbar-nav button{background:none;border:none;color:#cbd5e1;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;text-decoration:none;transition:all .2s;}
+  .navbar-nav a:hover,.navbar-nav button:hover{background:rgba(255,255,255,.1);color:#fff;}
+  .navbar-nav .btn-accent{background:var(--accent);color:#fff!important;font-weight:600;}
+  .navbar-nav .btn-accent:hover{opacity:.9;background:var(--accent)!important;}
+  .navbar-nav .active{color:var(--accent)!important;font-weight:600;}
+  /* SIDEBAR */
+  .layout{display:flex;min-height:calc(100vh - 56px);}
+  .sidebar{width:240px;background:var(--primary);color:#fff;flex-shrink:0;padding:16px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar.coord{background:var(--secondary);}
+  .sidebar-section{padding:8px 16px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#93c5fd;margin-top:8px;}
+  .sidebar a{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:500;transition:all .2s;border-left:3px solid transparent;}
+  .sidebar a:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .sidebar a.active{background:rgba(240,165,0,.15);color:var(--accent);border-left-color:var(--accent);}
+  .sidebar .user-info{padding:16px 20px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;}
+  .sidebar .user-name{font-size:13px;font-weight:600;color:#fff;}
+  .sidebar .user-email{font-size:11px;color:#93c5fd;}
+  .sidebar .btn-logout{margin-top:10px;width:100%;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;text-align:left;transition:.2s;}
+  .sidebar .btn-logout:hover{background:rgba(255,255,255,.15);color:#fff;}
+  /* MAIN */
+  .main-content{flex:1;padding:28px;overflow-auto;}
+  /* PAGE */
+  .page{display:none;}
+  .page.active{display:block;}
+  /* CARDS */
+  .card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .card-grid{display:grid;gap:16px;}
+  .card-grid.cols2{grid-template-columns:repeat(2,1fr);}
+  .card-grid.cols3{grid-template-columns:repeat(3,1fr);}
+  .card-grid.cols4{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:768px){.card-grid.cols2,.card-grid.cols3,.card-grid.cols4{grid-template-columns:1fr 1fr;}}
+  @media(max-width:480px){.card-grid.cols2,.card-grid.cols3,.card-grid.cols4{grid-template-columns:1fr;}}
+  .stat-card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:18px;cursor:pointer;transition:.2s;}
+  .stat-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.08);transform:translateY(-1px);}
+  .stat-card .num{font-size:28px;font-weight:800;}
+  .stat-card .lbl{font-size:12px;font-weight:600;margin-top:4px;}
+  .stat-card .ico{font-size:22px;margin-bottom:8px;}
+  .stat-card.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+  .stat-card.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e40af;}
+  .stat-card.yellow{background:#fefce8;border-color:#fde68a;color:#854d0e;}
+  .stat-card.red{background:#fff1f2;border-color:#fecdd3;color:#9f1239;}
+  .stat-card.purple{background:#faf5ff;border-color:#e9d5ff;color:#6b21a8;}
+  .stat-card.gray{background:#f8fafc;border-color:#e2e8f0;color:#475569;}
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;text-decoration:none;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--secondary);}
+  .btn-secondary{background:var(--white);color:var(--primary);border:1.5px solid var(--primary);}
+  .btn-secondary:hover{background:var(--light);}
+  .btn-accent{background:var(--accent);color:#fff;}
+  .btn-accent:hover{opacity:.9;}
+  .btn-success{background:#22c55e;color:#fff;}
+  .btn-danger{background:#ef4444;color:#fff;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+  .btn-full{width:100%;justify-content:center;}
+  /* BADGES */
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;}
+  .badge-aktif{background:#dcfce7;color:#166534;}
+  .badge-akan-datang{background:#dbeafe;color:#1e40af;}
+  .badge-selesai{background:#f1f5f9;color:#475569;}
+  .badge-dibatalkan{background:#fee2e2;color:#991b1b;}
+  .badge-menunggu{background:#fef3c7;color:#92400e;}
+  .badge-disemak{background:#dcfce7;color:#166534;}
+  .badge-belum{background:#fef3c7;color:#92400e;}
+  .badge-bayar{background:#dcfce7;color:#166534;}
+  .badge-kecuali{background:#dbeafe;color:#1e40af;}
+  .badge-komuniti{background:#f3e8ff;color:#6b21a8;}
+  .badge-coord{background:#dbeafe;color:#1e40af;}
+  /* FORMS */
+  .form-group{margin-bottom:16px;}
+  .form-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+  .form-control{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--white);color:var(--text);transition:.2s;outline:none;}
+  .form-control:focus{border-color:var(--secondary);box-shadow:0 0 0 3px rgba(45,106,159,.1);}
+  textarea.form-control{min-height:90px;resize:vertical;}
+  .form-grid{display:grid;gap:16px;}
+  .form-grid.cols2{grid-template-columns:1fr 1fr;}
+  @media(max-width:600px){.form-grid.cols2{grid-template-columns:1fr;}}
+  .form-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:16px;}
+  /* TABLE */
+  .table-wrap{border-radius:12px;border:1px solid var(--border);overflow:hidden;background:var(--white);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead{background:#f8fafc;}
+  th{padding:11px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);}
+  td{padding:12px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#f8fafc;}
+  .td-name{font-weight:600;color:var(--text);}
+  .td-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  /* ALERT */
+  .alert{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px;}
+  .alert-warning{background:#fefce8;border:1px solid #fde68a;color:#854d0e;}
+  .alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+  .alert-info{background:var(--light);border:1px solid #bfdbfe;color:#1e40af;}
+  .alert-danger{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;}
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .modal{background:var(--white);border-radius:16px;padding:0;max-width:580px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-header h3{font-size:16px;font-weight:700;}
+  .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;padding:4px;}
+  .modal-body{padding:24px;}
+  .modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+  /* PAGE HEADER */
+  .page-header{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .page-header h1{font-size:22px;font-weight:800;color:var(--text);}
+  .page-header p{font-size:13px;color:var(--muted);margin-top:3px;}
+  /* SECTION */
+  .section-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  /* SEARCH */
+  .search-bar{position:relative;max-width:320px;}
+  .search-bar input{width:100%;padding:8px 12px 8px 34px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;}
+  .search-bar .ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);}
+  /* FILTER BAR */
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+  /* KURSUS CARDS */
+  .kursus-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:.2s;}
+  .kursus-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);}
+  .kursus-card .kk-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .kursus-card .kk-kategori{font-size:11px;font-weight:700;color:var(--secondary);background:var(--light);padding:3px 10px;border-radius:99px;}
+  .kursus-card h3{font-size:15px;font-weight:700;color:var(--text);line-height:1.3;}
+  .kursus-card .kk-desc{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .kursus-card .kk-info{display:flex;flex-direction:column;gap:5px;}
+  .kursus-card .kk-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);}
+  .kursus-card .kk-ico{font-size:14px;}
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%);color:#fff;padding:60px 24px;text-align:center;}
+  .hero h1{font-size:32px;font-weight:800;line-height:1.2;margin-bottom:14px;}
+  .hero p{font-size:15px;color:#bfdbfe;max-width:520px;margin:0 auto 28px;}
+  .hero .hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .hero .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);padding:5px 14px;border-radius:99px;font-size:12px;margin-bottom:20px;}
+  /* KATEGORI GRID */
+  .kat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:600px){.kat-grid{grid-template-columns:repeat(2,1fr);}}
+  .kat-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:.2s;}
+  .kat-card:hover{border-color:var(--secondary);box-shadow:0 4px 12px rgba(45,106,159,.12);}
+  .kat-card .kat-ico{font-size:28px;margin-bottom:8px;}
+  .kat-card .kat-name{font-weight:700;color:var(--primary);font-size:14px;}
+  .kat-card .kat-desc{font-size:11px;color:var(--muted);margin-top:3px;}
+  /* LOKASI */
+  .lokasi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  @media(max-width:600px){.lokasi-grid{grid-template-columns:repeat(2,1fr);}}
+  .lokasi-item{background:var(--white);border:1px solid #c7dff7;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:600;color:var(--primary);}
+  /* SECTION BG */
+  .section-light{background:var(--light);padding:50px 0;}
+  .section-white{background:var(--white);padding:50px 0;}
+  .container{max-width:1000px;margin:0 auto;padding:0 24px;}
+  /* PERMOHONAN CARD */
+  .pmh-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;border-left:4px solid;}
+  .pmh-card.menunggu{border-left-color:var(--warning);}
+  .pmh-card.disemak{border-left-color:var(--success);}
+  .pmh-card .pmh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .pmh-card h3{font-size:15px;font-weight:700;margin:6px 0 4px;}
+  .pmh-card .pmh-meta{font-size:12px;color:var(--muted);}
+  .pmh-card .pmh-detail{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:8px;}
+  .pmh-card .pmh-objektif{background:#f8fafc;border-radius:8px;padding:10px;font-size:12px;color:var(--text);margin-top:10px;border:1px solid var(--border);}
+  .pmh-card .pmh-catatan{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;font-size:12px;color:#166534;margin-top:8px;}
+  /* NOTIF TEMPLATE CARDS */
+  .notif-tmpl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+  @media(max-width:600px){.notif-tmpl{grid-template-columns:1fr;}}
+  .tmpl-card{border:1.5px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:.2s;}
+  .tmpl-card:hover,.tmpl-card.active{border-color:var(--secondary);background:var(--light);}
+  .tmpl-card .t-ico{font-size:22px;margin-bottom:6px;}
+  .tmpl-card .t-name{font-size:13px;font-weight:700;}
+  .tmpl-card .t-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+  /* FOOTER */
+  .footer{background:var(--primary);color:#fff;padding:40px 24px 24px;}
+  .footer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1000px;margin:0 auto;}
+  @media(max-width:600px){.footer-grid{grid-template-columns:1fr;}}
+  .footer h4{font-size:13px;font-weight:700;margin-bottom:10px;color:#fff;}
+  .footer p,.footer a{font-size:12px;color:#93c5fd;text-decoration:none;}
+  .footer a:hover{color:#fff;}
+  .footer ul{list-style:none;space:4px;}
+  .footer ul li{margin-bottom:6px;}
+  .footer-bottom{max-width:1000px;margin:24px auto 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:11px;color:#64748b;}
+  /* STATS MINI */
+  .stats-bar{background:rgba(240,165,0,.08);border-top:1px solid rgba(240,165,0,.2);border-bottom:1px solid rgba(240,165,0,.2);}
+  .stats-bar-inner{display:grid;grid-template-columns:repeat(4,1fr);max-width:1000px;margin:0 auto;padding:24px;}
+  @media(max-width:600px){.stats-bar-inner{grid-template-columns:repeat(2,1fr);}}
+  .stats-bar-item{text-align:center;}
+  .stats-bar-item .sb-num{font-size:26px;font-weight:800;color:var(--primary);}
+  .stats-bar-item .sb-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+  .stats-bar-item .sb-ico{font-size:20px;margin-bottom:4px;}
+  /* LOGIN */
+  .login-wrap{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--primary),var(--secondary));padding:24px;}
+  .login-card{background:var(--white);border-radius:20px;padding:40px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .login-logo{font-size:48px;margin-bottom:16px;}
+  .login-card h1{font-size:22px;font-weight:800;color:var(--primary);margin-bottom:4px;}
+  .login-card .sub{font-size:12px;color:var(--muted);margin-bottom:24px;}
+  .login-info{background:var(--light);border-radius:10px;padding:14px;text-align:left;margin-bottom:20px;}
+  .login-info p{font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;}
+  .login-info li{font-size:12px;color:var(--muted);margin-bottom:5px;list-style:none;display:flex;align-items:center;gap:6px;}
+  .login-info li::before{content:"•";color:var(--accent);}
+  .btn-google{width:100%;padding:12px;border:2px solid var(--border);border-radius:10px;background:var(--white);cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;}
+  .btn-google:hover{border-color:var(--secondary);background:var(--light);}
+  .role-select{margin-bottom:20px;}
+  .role-btn{display:flex;gap:10px;}
+  .role-btn button{flex:1;padding:10px;border:2px solid var(--border);border-radius:10px;background:var(--white);cursor:pointer;font-size:12px;font-weight:600;transition:.2s;}
+  .role-btn button:hover,.role-btn button.active{border-color:var(--accent);background:rgba(240,165,0,.08);color:var(--primary);}
+  /* DETAIL KURSUS */
+  .detail-layout{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;}
+  @media(max-width:768px){.detail-layout{grid-template-columns:1fr;}}
+  .detail-info-row{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:16px;}
+  .detail-info-item .di-label{font-size:11px;color:var(--muted);font-weight:600;}
+  .detail-info-item .di-val{font-size:13px;font-weight:600;margin-top:2px;}
+  /* PROGRESS BAR */
+  .progress{background:#e2e8f0;border-radius:99px;height:6px;overflow:hidden;margin-top:6px;}
+  .progress-bar{background:var(--secondary);height:100%;border-radius:99px;transition:.3s;}
+  /* EMPTY STATE */
+  .empty{text-align:center;padding:48px 24px;}
+  .empty .e-ico{font-size:48px;margin-bottom:12px;opacity:.3;}
+  .empty p{color:var(--muted);font-size:14px;}
+  /* TOP SECTION */
+  .top-section{background:var(--white);border-bottom:1px solid var(--border);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .top-section h1{font-size:20px;font-weight:800;}
+  /* BREADCRUMB */
+  .breadcrumb{font-size:12px;color:var(--muted);margin-bottom:16px;}
+  .breadcrumb a{color:var(--secondary);text-decoration:none;cursor:pointer;}
+  .breadcrumb a:hover{text-decoration:underline;}
+  /* ALERT PERINGATAN */
+  .peringatan{background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:16px;margin-bottom:20px;}
+  .peringatan h3{font-size:13px;font-weight:700;color:#854d0e;margin-bottom:10px;}
+  .peringatan ul{list-style:none;space:6px;}
+  .peringatan ul li{font-size:12px;color:#92400e;padding:4px 0;display:flex;justify-content:space-between;}
+  .peringatan ul li a{color:#92400e;font-weight:700;text-decoration:underline;cursor:pointer;}
+  /* EXPORT BTN */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  /* INLINE EDIT SELECT */
+  .inline-select{font-size:12px;border:1px solid var(--border);border-radius:6px;padding:3px 6px;background:var(--white);cursor:pointer;}
+  /* SUCCESS SCREEN */
+  .success-screen{text-align:center;padding:60px 24px;}
+  .success-screen .s-ico{font-size:64px;margin-bottom:16px;}
+  .success-screen h2{font-size:22px;font-weight:800;color:var(--primary);margin-bottom:8px;}
+  .success-screen p{color:var(--muted);max-width:400px;margin:0 auto 24px;}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- NAVBAR -->
+<!-- ============================================================ -->
+<nav class="navbar" id="mainNav">
+  <div class="navbar-brand" onclick="goPage('home')">
+    <span class="icon">🎓</span>
+    <div>
+      <div class="title">PSH KKBPCGP</div>
+      <div class="sub">Pengajian Sepanjang Hayat</div>
+    </div>
+  </div>
+  <div class="navbar-nav" id="navPublic">
+    <a onclick="goPage('kursus')" id="navKursus">Kursus</a>
+    <a onclick="goPage('mohon')" id="navMohon">Mohon Kursus Baharu</a>
+    <button class="btn-accent" onclick="goPage('login')">Log Masuk</button>
+  </div>
+  <div class="navbar-nav hidden" id="navAdmin">
+    <span style="color:#93c5fd;font-size:12px;">Admin PSH</span>
+    <button onclick="logOut()" style="color:#fca5a5;">Log Keluar</button>
+  </div>
+  <div class="navbar-nav hidden" id="navCoord">
+    <span style="color:#93c5fd;font-size:12px;">Penyelaras Kursus</span>
+    <button onclick="logOut()" style="color:#fca5a5;">Log Keluar</button>
+  </div>
+</nav>
+
+<!-- ============================================================ -->
+<!-- PAGE: HOME -->
+<!-- ============================================================ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="chip">🏆 Unit Pengajian Sepanjang Hayat</div>
+    <h1>Belajar Tanpa Had,<br><span style="color:var(--accent)">Masa Depan Lebih Cerah</span></h1>
+    <p>Program pembelajaran untuk semua peringkat umur. Tingkatkan kemahiran anda bersama komuniti KKBPCGP.</p>
+    <div class="hero-btns">
+      <button class="btn btn-accent" style="font-size:14px;padding:12px 24px;" onclick="goPage('kursus')">📚 Lihat Kursus Tersedia</button>
+      <button class="btn btn-secondary" style="font-size:14px;padding:12px 24px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;" onclick="goPage('mohon')">💡 Cadangkan Kursus Baharu</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stats-bar-inner">
+      <div class="stats-bar-item"><div class="sb-ico">📚</div><div class="sb-num" id="statKursusAktif">—</div><div class="sb-lbl">Kursus Aktif</div></div>
+      <div class="stats-bar-item"><div class="sb-ico">👥</div><div class="sb-num" id="statPeserta">—</div><div class="sb-lbl">Peserta Tahun Ini</div></div>
+      <div class="stats-bar-item"><div class="sb-ico">📍</div><div class="sb-num">9</div><div class="sb-lbl">Lokasi Tersedia</div></div>
+      <div class="stats-bar-item"><div class="sb-ico">🕐</div><div class="sb-num">—</div><div class="sb-lbl">Tahun Beroperasi</div></div>
+    </div>
+  </div>
+
+  <div class="section-white">
+    <div class="container">
+      <h2 style="font-size:20px;font-weight:800;text-align:center;margin-bottom:6px;color:var(--primary)">Kategori Kursus</h2>
+      <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px;">Pelbagai bidang untuk dipelajari</p>
+      <div class="kat-grid">
+        <div class="kat-card" onclick="filterKategori('Komputer & IT')"><div class="kat-ico">💻</div><div class="kat-name">Komputer & IT</div><div class="kat-desc">Microsoft Office, Internet, Aplikasi</div></div>
+        <div class="kat-card" onclick="filterKategori('Masakan')"><div class="kat-ico">🍳</div><div class="kat-name">Masakan</div><div class="kat-desc">Teknik memasak, kuih tradisional</div></div>
+        <div class="kat-card" onclick="filterKategori('Jahitan')"><div class="kat-ico">🧵</div><div class="kat-name">Jahitan</div><div class="kat-desc">Menjahit baju, sulaman, kraftangan</div></div>
+        <div class="kat-card" onclick="filterKategori('Keusahawanan')"><div class="kat-ico">💼</div><div class="kat-name">Keusahawanan</div><div class="kat-desc">Perniagaan kecil, pemasaran digital</div></div>
+        <div class="kat-card" onclick="filterKategori('Kesihatan')"><div class="kat-ico">🏥</div><div class="kat-name">Kesihatan</div><div class="kat-desc">Penjagaan diri, pemakanan sihat</div></div>
+        <div class="kat-card" onclick="filterKategori('Lain-lain')"><div class="kat-ico">📖</div><div class="kat-name">Lain-lain</div><div class="kat-desc">Pelbagai program komuniti</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-light">
+    <div class="container">
+      <h2 style="font-size:20px;font-weight:800;text-align:center;margin-bottom:6px;color:var(--primary)">📍 Lokasi Kursus</h2>
+      <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:24px;">Semua kursus dijalankan di KKBPCGP kecuali dinyatakan</p>
+      <div class="lokasi-grid">
+        <div class="lokasi-item">📍 Makmal Komputer MPP</div>
+        <div class="lokasi-item">📍 Makmal Komputer MSW</div>
+        <div class="lokasi-item">📍 Makmal Komputer MBP</div>
+        <div class="lokasi-item">📍 Makmal Komputer MPK</div>
+        <div class="lokasi-item">📍 Bilik Kuliah 1</div>
+        <div class="lokasi-item">📍 Bilik Kuliah 2</div>
+        <div class="lokasi-item">📍 Bilik Masakan</div>
+        <div class="lokasi-item">📍 Bilik Jahitan</div>
+        <div class="lokasi-item">📍 Lokasi Luar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-white">
+    <div class="container" style="text-align:center;">
+      <div style="font-size:36px;margin-bottom:12px;">🔔</div>
+      <h2 style="font-size:20px;font-weight:800;color:var(--primary);margin-bottom:8px;">Ingin Kursus Lain?</h2>
+      <p style="color:var(--muted);max-width:440px;margin:0 auto 20px;">Jika anda tidak jumpa kursus yang anda inginkan, cadangkan kepada kami!</p>
+      <button class="btn btn-primary" style="font-size:14px;padding:12px 28px;" onclick="goPage('mohon')">Mohon Kursus Baharu →</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div><div style="font-size:22px;margin-bottom:8px;">🎓</div><h4>PSH KKBPCGP</h4><p>Unit Pengajian Sepanjang Hayat</p></div>
+      <div><h4>Pautan Pantas</h4><ul><li><a onclick="goPage('kursus')">Senarai Kursus</a></li><li><a onclick="goPage('mohon')">Mohon Kursus Baharu</a></li><li><a onclick="goPage('login')">Log Masuk Penyelaras</a></li></ul></div>
+      <div><h4>Hubungi Kami</h4><p>KKBPCGP</p><p>psh@kkbpcgp.edu.my</p></div>
+    </div>
+    <div class="footer-bottom">© 2026 Unit PSH KKBPCGP — Dashboard PSH v1</div>
+  </footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE: SENARAI KURSUS -->
+<!-- ============================================================ -->
+<div class="page" id="page-kursus">
+  <div style="padding:28px;max-width:1100px;margin:0 auto;">
+    <div class="breadcrumb"><a onclick="goPage('home')">🏠 Laman Utama</a> › Senarai Kursus</div>
+    <div class="page-header">
+      <div><h1>Senarai Kursus</h1><p>Pilih kursus yang sesuai dan daftar sekarang</p></div>
+    </div>
+    <div class="filter-bar">
+      <div class="search-bar"><span class="ico">🔍</span><input type="text" id="searchKursus" placeholder="Cari kursus..." oninput="renderKursus()"></div>
+      <select class="form-control" style="width:auto;" id="filterKat" onchange="renderKursus()">
+        <option value="">Semua Kategori</option>
+        <option>Komputer & IT</option><option>Masakan</option><option>Jahitan</option>
+        <option>Keusahawanan</option><option>Kesihatan</option><option>Lain-lain</option>
+      </select>
+      <select class="form-control" style="width:auto;" id="filterStatus" onchange="renderKursus()">
+        <option value="">Semua Status</option>
+        <option>Aktif</option><option>Akan Datang</option><option>Selesai</option>
+      </select>
+    </div>
+    <div class="card-grid cols3" id="kursusGrid" style="margin-top:4px;"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE: DETAIL KURSUS -->
+<!-- ============================================================ -->
+<div class="page" id="page-detail">
+  <div style="padding:28px;max-width:1000px;margin:0 auto;">
+    <div class="breadcrumb"><a onclick="goPage('home')">🏠 Laman Utama</a> › <a onclick="goPage('kursus')">Senarai Kursus</a> › <span id="detailBreadcrumb">Detail</span></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE: MOHON KURSUS (KOMUNITI) -->
+<!-- ============================================================ -->
+<div class="page" id="page-mohon">
+  <div style="padding:28px;max-width:700px;margin:0 auto;">
+    <div class="breadcrumb"><a onclick="goPage('home')">🏠 Laman Utama</a> › Mohon Kursus Baharu</div>
+    <div class="page-header"><div><h1>Mohon Kursus Baharu</h1><p>Cadangkan kursus yang anda inginkan kepada Unit PSH</p></div></div>
+    <div class="alert alert-info">💡 <span>Isi borang ini untuk mencadangkan kursus baharu. Pihak PSH akan menyemak cadangan dan menghubungi anda jika sesuai.</span></div>
+    <div class="card" id="mohonForm">
+      <div class="form-section-title">A. Maklumat Pemohon</div>
+      <div class="form-grid cols2">
+        <div class="form-group"><label class="form-label">Nama Penuh *</label><input class="form-control" id="m_nama" placeholder="Nama anda"></div>
+        <div class="form-group"><label class="form-label">No. Telefon *</label><input class="form-control" id="m_tel" placeholder="01X-XXXXXXX"></div>
+        <div class="form-group" style="grid-column:span 2"><label class="form-label">Email (Pilihan)</label><input class="form-control" id="m_email" type="email" placeholder="email@contoh.com"></div>
+      </div>
+      <div class="form-section-title" style="margin-top:8px;">B. Maklumat Kursus Cadangan</div>
+      <div class="form-group"><label class="form-label">Nama Kursus yang Dicadangkan *</label><input class="form-control" id="m_kursus" placeholder="Contoh: Kursus Pembuatan Kek"></div>
+      <div class="form-grid cols2">
+        <div class="form-group"><label class="form-label">Kategori *</label>
+          <select class="form-control" id="m_kat">
+            <option value="">-- Pilih --</option>
+            <option>Komputer & IT</option><option>Masakan</option><option>Jahitan</option>
+            <option>Keusahawanan</option><option>Kesihatan</option><option>Lain-lain</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Sasaran Peserta</label><input class="form-control" id="m_sasaran" placeholder="Contoh: Ibu tunggal, belia..."></div>
+      </div>
+      <div class="form-group"><label class="form-label">Objektif / Penerangan *</label><textarea class="form-control" id="m_objektif" placeholder="Terangkan tujuan dan kandungan kursus..."></textarea></div>
+      <div class="form-section-title" style="margin-top:8px;">C. Cadangan Pelaksanaan (Pilihan)</div>
+      <div class="form-grid cols2">
+        <div class="form-group"><label class="form-label">Tarikh Mula Cadangan</label><input class="form-control" type="date" id="m_tmula"></div>
+        <div class="form-group"><label class="form-label">Tarikh Tamat Cadangan</label><input class="form-control" type="date" id="m_ttamat"></div>
+        <div class="form-group"><label class="form-label">Bilangan Sesi</label><input class="form-control" type="number" id="m_sesi" placeholder="Contoh: 3"></div>
+        <div class="form-group"><label class="form-label">Kapasiti Cadangan</label><input class="form-control" type="number" id="m_kapasiti" placeholder="Contoh: 20"></div>
+        <div class="form-group"><label class="form-label">Lokasi Cadangan</label>
+          <select class="form-control" id="m_lokasi">
+            <option value="">-- Pilih --</option>
+            <option>Makmal Komputer MPP</option><option>Makmal Komputer MSW</option>
+            <option>Makmal Komputer MBP</option><option>Makmal Komputer MPK</option>
+            <option>Bilik Kuliah 1</option><option>Bilik Kuliah 2</option>
+            <option>Bilik Masakan</option><option>Bilik Jahitan</option><option>Lokasi Luar</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Yuran (RM, 0=percuma)</label><input class="form-control" type="number" id="m_yuran" placeholder="0.00" value="0"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Keperluan Khas</label><textarea class="form-control" id="m_keperluan" placeholder="Contoh: Perlukan peralatan memasak, projector..."></textarea></div>
+      <div id="mohonError" class="alert alert-danger" style="display:none;"></div>
+      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitMohon()">📨 Hantar Cadangan</button>
+    </div>
+    <div class="success-screen hidden" id="mohonSuccess">
+      <div class="s-ico">✅</div>
+      <h2>Cadangan Diterima!</h2>
+      <p>Terima kasih! Pihak PSH akan menyemak cadangan anda dan menghubungi anda jika perlu maklumat lanjut.</p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="btn btn-primary" onclick="goPage('kursus')">Lihat Kursus Sedia Ada</button>
+        <button class="btn btn-secondary" onclick="goPage('home')">Kembali ke Laman Utama</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE: LOGIN -->
+<!-- ============================================================ -->
+<div class="page" id="page-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">🎓</div>
+      <h1>Log Masuk</h1>
+      <div class="sub">Unit Pengajian Sepanjang Hayat — KKBPCGP</div>
+      <div class="login-info">
+        <p>Untuk siapa?</p>
+        <ul>
+          <li>🟡 <strong>Penyelaras PSH</strong> — akses penuh dashboard</li>
+          <li>🔵 <strong>Penyelaras Kursus</strong> — urus kursus & peserta</li>
+        </ul>
+      </div>
+      <p style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px;">Log masuk sebagai (Demo):</p>
+      <div class="role-btn">
+        <button onclick="loginAs('admin')" class="active">🔐 Admin PSH</button>
+        <button onclick="loginAs('coord')">📚 Penyelaras Kursus</button>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn-google" onclick="doLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Log Masuk dengan Google
+        </button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:16px;">Hanya email yang dibenarkan boleh log masuk.<br>Hubungi admin PSH jika perlu akses.</p>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+        <a style="font-size:12px;color:var(--secondary);cursor:pointer;" onclick="goPage('home')">← Kembali ke Laman Utama</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ADMIN DASHBOARD -->
+<!-- ============================================================ -->
+<div class="page" id="page-admin">
+  <div class="layout">
+    <aside class="sidebar" id="adminSidebar">
+      <a onclick="adminPage('overview')" id="as-overview" class="active">📊 Overview</a>
+      <a onclick="adminPage('kursus')" id="as-kursus">📚 Urus Kursus</a>
+      <a onclick="adminPage('peserta')" id="as-peserta">👥 Urus Peserta</a>
+      <a onclick="adminPage('permohonan')" id="as-permohonan">📋 Permohonan Masuk</a>
+      <a onclick="adminPage('notifikasi')" id="as-notifikasi">🔔 Notifikasi</a>
+      <div class="user-info" style="margin-top:auto;padding-top:16px;">
+        <div class="user-name">Penyelaras PSH</div>
+        <div class="user-email">admin@kkbpcgp.edu.my</div>
+        <button class="btn-logout" onclick="logOut()">🚪 Log Keluar</button>
+      </div>
+    </aside>
+    <div class="main-content">
+      <div id="admin-overview" class="admin-subpage"></div>
+      <div id="admin-kursus" class="admin-subpage hidden"></div>
+      <div id="admin-peserta" class="admin-subpage hidden"></div>
+      <div id="admin-permohonan" class="admin-subpage hidden"></div>
+      <div id="admin-notifikasi" class="admin-subpage hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- COORD DASHBOARD -->
+<!-- ============================================================ -->
+<div class="page" id="page-coord">
+  <div class="layout">
+    <aside class="sidebar coord" id="coordSidebar">
+      <a onclick="coordPage('overview')" id="cs-overview" class="active">📊 Overview</a>
+      <a onclick="coordPage('permohonan')" id="cs-permohonan">📝 Mohon Kursus Baharu</a>
+      <a onclick="coordPage('status')" id="cs-status">🕐 Status Permohonan</a>
+      <a onclick="coordPage('kursus')" id="cs-kursus">📚 Kursus Saya</a>
+      <a onclick="coordPage('peserta')" id="cs-peserta">👥 Peserta Kursus Saya</a>
+      <a onclick="coordPage('reminder')" id="cs-reminder">🔔 Hantar Reminder</a>
+      <div class="user-info" style="margin-top:auto;padding-top:16px;">
+        <div class="user-name">Penyelaras Kursus</div>
+        <div class="user-email">coord@kkbpcgp.edu.my</div>
+        <button class="btn-logout" onclick="logOut()">🚪 Log Keluar</button>
+      </div>
+    </aside>
+    <div class="main-content">
+      <div id="coord-overview" class="coord-subpage"></div>
+      <div id="coord-permohonan" class="coord-subpage hidden"></div>
+      <div id="coord-status" class="coord-subpage hidden"></div>
+      <div id="coord-kursus" class="coord-subpage hidden"></div>
+      <div id="coord-peserta" class="coord-subpage hidden"></div>
+      <div id="coord-reminder" class="coord-subpage hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GLOBAL -->
+<div class="modal-overlay hidden" id="globalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA SAMPEL
+// ============================================================
+const DATA = {
+  kursus: [
+    {id:"KRS-001",nama:"Microsoft Word Asas",kat:"Komputer & IT",desc:"Kursus asas Microsoft Word untuk pemula. Peserta akan belajar membuat dokumen, format teks, jadual dan cetak dokumen.",tmula:"2026-12-01",ttamat:"2026-12-15",sesi:3,lokasi:"Makmal Komputer MPP",kapasiti:20,yuran:0,penyelaras:"Encik Ahmad",status:"Akan Datang",daftar:12},
+    {id:"KRS-002",nama:"Masakan Tradisional Melayu",kat:"Masakan",desc:"Pelajari teknik memasak masakan tradisional Melayu termasuk nasi lemak, rendang, dan kuih-muih.",tmula:"2026-12-05",ttamat:"2026-12-20",sesi:4,lokasi:"Bilik Masakan",kapasiti:15,yuran:30,penyelaras:"Puan Siti",status:"Aktif",daftar:14},
+    {id:"KRS-003",nama:"Jahitan Baju Kurung",kat:"Jahitan",desc:"Kursus menjahit baju kurung dari peringkat asas hingga siap. Termasuk teknik memotong kain dan jahitan mesin.",tmula:"2026-11-20",ttamat:"2026-12-10",sesi:5,lokasi:"Bilik Jahitan",kapasiti:12,yuran:50,penyelaras:"Puan Rohani",status:"Aktif",daftar:10},
+    {id:"KRS-004",nama:"Microsoft Excel Lanjutan",kat:"Komputer & IT",desc:"Pelajari formula lanjutan, pivot table, carta, dan automasi menggunakan Excel untuk keperluan kerja.",tmula:"2027-01-10",ttamat:"2027-01-24",sesi:4,lokasi:"Makmal Komputer MSW",kapasiti:18,yuran:0,penyelaras:"Encik Farid",status:"Akan Datang",daftar:7},
+    {id:"KRS-005",nama:"Usahawan Digital",kat:"Keusahawanan",desc:"Belajar cara memulakan perniagaan online, pemasaran media sosial, dan pengurusan kedai digital.",tmula:"2026-10-01",ttamat:"2026-11-01",sesi:6,lokasi:"Bilik Kuliah 1",kapasiti:25,yuran:0,penyelaras:"Encik Zaki",status:"Selesai",daftar:22},
+    {id:"KRS-006",nama:"Pemakanan Sihat & Kesihatan",kat:"Kesihatan",desc:"Panduan pemakanan sihat, cara membaca label makanan, dan tips mengekalkan berat badan ideal.",tmula:"2027-02-01",ttamat:"2027-02-15",sesi:2,lokasi:"Bilik Kuliah 2",kapasiti:30,yuran:0,penyelaras:"Dr. Aminah",status:"Akan Datang",daftar:5},
+  ],
+  peserta: [
+    {id:"PST-001",nama:"Zainab Mohd",ic:"850101145678",tel:"0123456789",email:"zainab@gmail.com",kursusId:"KRS-002",kursus:"Masakan Tradisional Melayu",tarikh:"2026-11-15",bayaran:"Belum Bayar"},
+    {id:"PST-002",nama:"Ahmad Firdaus",ic:"900202146789",tel:"0134567890",email:"firdaus@gmail.com",kursusId:"KRS-001",kursus:"Microsoft Word Asas",tarikh:"2026-11-18",bayaran:"Telah Bayar"},
+    {id:"PST-003",nama:"Nurul Ain",ic:"950303147890",tel:"0145678901",email:"ain@gmail.com",kursusId:"KRS-003",kursus:"Jahitan Baju Kurung",tarikh:"2026-11-20",bayaran:"Belum Bayar"},
+    {id:"PST-004",nama:"Hasrul Nizam",ic:"880404148901",tel:"0156789012",email:"",kursusId:"KRS-002",kursus:"Masakan Tradisional Melayu",tarikh:"2026-11-22",bayaran:"Dikecualikan"},
+    {id:"PST-005",nama:"Faridah Osman",ic:"750505149012",tel:"0167890123",email:"faridah@yahoo.com",kursusId:"KRS-001",kursus:"Microsoft Word Asas",tarikh:"2026-11-23",bayaran:"Belum Bayar"},
+    {id:"PST-006",nama:"Mohd Rashid",ic:"820606140123",tel:"0178901234",email:"rashid@gmail.com",kursusId:"KRS-003",kursus:"Jahitan Baju Kurung",tarikh:"2026-11-24",bayaran:"Telah Bayar"},
+    {id:"PST-007",nama:"Salmah Yusof",ic:"910707141234",tel:"0189012345",email:"salmah@gmail.com",kursusId:"KRS-004",kursus:"Microsoft Excel Lanjutan",tarikh:"2026-11-25",bayaran:"Belum Bayar"},
+    {id:"PST-008",nama:"Khairul Anwar",ic:"960808142345",tel:"0190123456",email:"khairul@gmail.com",kursusId:"KRS-002",kursus:"Masakan Tradisional Melayu",tarikh:"2026-11-26",bayaran:"Telah Bayar"},
+  ],
+  permohonan: [
+    {id:"PMH-001",jenis:"Komuniti",pemohon:"Rohana Ahmad",tel:"0123456789",email:"rohana@gmail.com",kursus:"Kursus Menjahit Beg Tangan",kat:"Jahitan",objektif:"Belajar menjahit beg tangan menggunakan kain batik untuk dijual sebagai produk kraftangan.",sasaran:"Ibu rumah tangga",tmula:"2027-01-15",lokasi:"Bilik Jahitan",kapasiti:15,yuran:0,keperluan:"Bahan jahitan dan mesin jahit",status:"Menunggu Semakan",tarikh:"2026-11-20",catatan:""},
+    {id:"PMH-002",jenis:"Penyelaras",pemohon:"Encik Ahmad",tel:"0134567890",email:"ahmad@kkbpcgp.edu.my",kursus:"Kursus Python Asas",kat:"Komputer & IT",objektif:"Pengenalan pengaturcaraan Python untuk belia yang ingin belajar coding asas.",sasaran:"Belia 18-30 tahun",tmula:"2027-02-01",lokasi:"Makmal Komputer MBP",kapasiti:20,yuran:0,keperluan:"Makmal komputer dengan Python installed",status:"Telah Disemak",tarikh:"2026-11-22",catatan:"Akan dipertimbangkan untuk sesi Februari 2027."},
+    {id:"PMH-003",jenis:"Komuniti",pemohon:"Mazlan Ibrahim",tel:"0145678901",email:"mazlan@gmail.com",kursus:"Kursus Pemasaran Instagram",kat:"Keusahawanan",objektif:"Pelajari cara menggunakan Instagram untuk memasarkan produk perniagaan kecil.",sasaran:"Usahawan kecil",tmula:"",lokasi:"Bilik Kuliah 1",kapasiti:20,yuran:0,keperluan:"",status:"Menunggu Semakan",tarikh:"2026-11-26",catatan:""},
+  ],
+  logNotif: []
+};
+
+let currentRole = 'admin';
+let selectedLoginRole = 'admin';
+let currentDetailKursusId = null;
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  window.scrollTo(0,0);
+
+  // Update navbar
+  const isAdmin = page === 'admin';
+  const isCoord = page === 'coord';
+  document.getElementById('navPublic').classList.toggle('hidden', isAdmin || isCoord);
+  document.getElementById('navAdmin').classList.toggle('hidden', !isAdmin);
+  document.getElementById('navCoord').classList.toggle('hidden', !isCoord);
+
+  if (page === 'kursus') renderKursus();
+  if (page === 'admin') { renderAdminOverview(); }
+  if (page === 'coord') { renderCoordOverview(); }
+}
+
+function filterKategori(kat) {
+  goPage('kursus');
+  document.getElementById('filterKat').value = kat;
+  renderKursus();
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+function loginAs(role) {
+  selectedLoginRole = role;
+  document.querySelectorAll('.role-btn button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function doLogin() {
+  currentRole = selectedLoginRole;
+  if (currentRole === 'admin') {
+    goPage('admin');
+    adminPage('overview');
+  } else {
+    goPage('coord');
+    coordPage('overview');
+  }
+}
+
+function logOut() {
+  goPage('home');
+}
+
+// ============================================================
+// KURSUS (PUBLIC)
+// ============================================================
+function renderKursus() {
+  const q = (document.getElementById('searchKursus')?.value || '').toLowerCase();
+  const kat = document.getElementById('filterKat')?.value || '';
+  const st = document.getElementById('filterStatus')?.value || '';
+
+  const filtered = DATA.kursus.filter(k =>
+    (!q || k.nama.toLowerCase().includes(q) || k.kat.toLowerCase().includes(q)) &&
+    (!kat || k.kat === kat) &&
+    (!st || k.status === st)
+  );
+
+  const grid = document.getElementById('kursusGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:span 3"><div class="e-ico">📚</div><p>Tiada kursus dijumpai. Cuba ubah carian atau <a style="color:var(--secondary);cursor:pointer" onclick="goPage('mohon')">cadangkan kursus baharu</a>.</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(k => `
+    <div class="kursus-card">
+      <div class="kk-top">
+        <span class="kk-kategori">${k.kat}</span>
+        <span class="badge badge-${k.status==='Aktif'?'aktif':k.status==='Akan Datang'?'akan-datang':'selesai'}">${k.status}</span>
+      </div>
+      <h3>${k.nama}</h3>
+      <div class="kk-desc">${k.desc}</div>
+      <div class="kk-info">
+        <div class="kk-row"><span class="kk-ico">📅</span>${k.tmula} — ${k.ttamat}</div>
+        <div class="kk-row"><span class="kk-ico">📍</span>${k.lokasi}</div>
+        <div class="kk-row"><span class="kk-ico">👥</span>${k.daftar}/${k.kapasiti} peserta
+          <div class="progress" style="flex:1;margin-left:6px"><div class="progress-bar" style="width:${Math.round(k.daftar/k.kapasiti*100)}%"></div></div>
+        </div>
+        <div class="kk-row"><span class="kk-ico">💰</span>${k.yuran===0?'<strong style="color:var(--success)">Percuma</strong>':'RM '+k.yuran.toFixed(2)}</div>
+      </div>
+      ${k.daftar>=k.kapasiti
+        ? '<button class="btn" style="background:#f1f5f9;color:#94a3b8;cursor:not-allowed;width:100%;justify-content:center;">Sudah Penuh</button>'
+        : `<button class="btn btn-primary btn-full" onclick="showDetail('${k.id}')">Lihat & Daftar →</button>`
+      }
+    </div>`).join('');
+}
+
+function showDetail(id) {
+  currentDetailKursusId = id;
+  const k = DATA.kursus.find(x => x.id === id);
+  if (!k) return;
+  document.getElementById('detailBreadcrumb').textContent = k.nama;
+  const penuh = k.daftar >= k.kapasiti;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-layout">
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <span style="font-size:12px;font-weight:700;color:var(--secondary);background:var(--light);padding:4px 12px;border-radius:99px;">${k.kat}</span>
+            <span class="badge badge-${k.status==='Aktif'?'aktif':k.status==='Akan Datang'?'akan-datang':'selesai'}">${k.status}</span>
+          </div>
+          <h1 style="font-size:22px;font-weight:800;color:var(--primary);margin-bottom:12px;">${k.nama}</h1>
+          <p style="color:var(--muted);line-height:1.7;">${k.desc}</p>
+        </div>
+        <div class="card">
+          <div class="section-title">ℹ️ Maklumat Kursus</div>
+          <div class="detail-info-row">
+            <div class="detail-info-item"><div class="di-label">Tarikh Mula</div><div class="di-val">📅 ${k.tmula}</div></div>
+            <div class="detail-info-item"><div class="di-label">Tarikh Tamat</div><div class="di-val">📅 ${k.ttamat}</div></div>
+            <div class="detail-info-item"><div class="di-label">Bilangan Sesi</div><div class="di-val">🕐 ${k.sesi} sesi</div></div>
+            <div class="detail-info-item"><div class="di-label">Lokasi</div><div class="di-val">📍 ${k.lokasi}</div></div>
+            <div class="detail-info-item"><div class="di-label">Kapasiti</div><div class="di-val">👥 ${k.daftar}/${k.kapasiti} peserta</div></div>
+            <div class="detail-info-item"><div class="di-label">Yuran</div><div class="di-val">💰 ${k.yuran===0?'Percuma':'RM '+k.yuran.toFixed(2)}</div></div>
+            <div class="detail-info-item"><div class="di-label">Penyelaras</div><div class="di-val">👤 ${k.penyelaras}</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="position:sticky;top:72px;">
+        <div class="section-title">✍️ Daftar Kursus Ini</div>
+        ${penuh ? '<div class="alert alert-danger">❌ Pendaftaran ditutup — kursus telah penuh.</div>' : `
+        <form onsubmit="submitDaftar(event)">
+          <div class="form-group"><label class="form-label">Nama Penuh *</label><input class="form-control" id="d_nama" placeholder="Nama seperti dalam IC" required></div>
+          <div class="form-group"><label class="form-label">No. IC *</label><input class="form-control" id="d_ic" placeholder="Tanpa tanda sempang" required></div>
+          <div class="form-group"><label class="form-label">No. Telefon *</label><input class="form-control" id="d_tel" placeholder="01X-XXXXXXX" required></div>
+          <div class="form-group"><label class="form-label">Email (pilihan)</label><input class="form-control" id="d_email" type="email" placeholder="email@contoh.com"></div>
+          <div id="daftarErr" class="alert alert-danger" style="display:none;"></div>
+          <button type="submit" class="btn btn-primary btn-full">Daftar Sekarang</button>
+          <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Maklumat digunakan untuk urusan kursus sahaja</p>
+        </form>`}
+      </div>
+    </div>`;
+  goPage('detail');
+}
+
+function submitDaftar(e) {
+  e.preventDefault();
+  const nama = document.getElementById('d_nama').value;
+  const ic = document.getElementById('d_ic').value;
+  const tel = document.getElementById('d_tel').value;
+  const email = document.getElementById('d_email').value;
+  if (!nama || !ic || !tel) { document.getElementById('daftarErr').style.display='flex'; document.getElementById('daftarErr').textContent='Sila lengkapkan semua maklumat wajib (*)'; return; }
+  const k = DATA.kursus.find(x => x.id === currentDetailKursusId);
+  const id = 'PST-'+Date.now();
+  DATA.peserta.push({id,nama,ic,tel,email,kursusId:k.id,kursus:k.nama,tarikh:new Date().toISOString().split('T')[0],bayaran:'Belum Bayar'});
+  k.daftar++;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="success-screen">
+      <div class="s-ico">✅</div>
+      <h2>Pendaftaran Berjaya!</h2>
+      <p>Terima kasih, <strong>${nama}</strong>! Pendaftaran anda untuk kursus <strong>${k.nama}</strong> telah diterima. Sila hubungi penyelaras untuk maklumat bayaran.</p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="btn btn-primary" onclick="goPage('kursus')">Lihat Kursus Lain</button>
+        <button class="btn btn-secondary" onclick="goPage('home')">Laman Utama</button>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// MOHON KURSUS (KOMUNITI)
+// ============================================================
+function submitMohon() {
+  const nama = document.getElementById('m_nama').value;
+  const tel = document.getElementById('m_tel').value;
+  const kursus = document.getElementById('m_kursus').value;
+  const kat = document.getElementById('m_kat').value;
+  const objektif = document.getElementById('m_objektif').value;
+  const err = document.getElementById('mohonError');
+  if (!nama || !tel || !kursus || !kat || !objektif) { err.style.display='flex'; err.textContent='Sila lengkapkan semua medan wajib (*).'; return; }
+  DATA.permohonan.unshift({
+    id:'PMH-'+Date.now(),jenis:'Komuniti',pemohon:nama,tel,
+    email:document.getElementById('m_email').value,
+    kursus,kat,objektif,
+    sasaran:document.getElementById('m_sasaran').value,
+    tmula:document.getElementById('m_tmula').value,
+    lokasi:document.getElementById('m_lokasi').value,
+    kapasiti:document.getElementById('m_kapasiti').value||'',
+    yuran:document.getElementById('m_yuran').value||0,
+    keperluan:document.getElementById('m_keperluan').value,
+    status:'Menunggu Semakan',
+    tarikh:new Date().toISOString().split('T')[0],catatan:''
+  });
+  document.getElementById('mohonForm').classList.add('hidden');
+  document.getElementById('mohonSuccess').classList.remove('hidden');
+}
+
+// ============================================================
+// ADMIN PAGES
+// ============================================================
+function adminPage(page) {
+  document.querySelectorAll('.admin-subpage').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('#adminSidebar a').forEach(a => a.classList.remove('active'));
+  document.getElementById('admin-'+page).classList.remove('hidden');
+  document.getElementById('as-'+page).classList.add('active');
+
+  const renders = {
+    overview: renderAdminOverview,
+    kursus: renderAdminKursus,
+    peserta: renderAdminPeserta,
+    permohonan: renderAdminPermohonan,
+    notifikasi: renderAdminNotifikasi
+  };
+  if (renders[page]) renders[page]();
+}
+
+function renderAdminOverview() {
+  const aktif = DATA.kursus.filter(k=>k.status==='Aktif').length;
+  const akan = DATA.kursus.filter(k=>k.status==='Akan Datang').length;
+  const selesai = DATA.kursus.filter(k=>k.status==='Selesai').length;
+  const belumBayar = DATA.peserta.filter(p=>p.bayaran==='Belum Bayar').length;
+  const pmhMenunggu = DATA.permohonan.filter(p=>p.status==='Menunggu Semakan').length;
+
+  document.getElementById('admin-overview').innerHTML = `
+    <div class="page-header"><div><h1>Dashboard Overview</h1><p>Ringkasan aktiviti PSH terkini</p></div></div>
+    <div class="card-grid cols3" style="margin-bottom:20px;">
+      <div class="stat-card green" onclick="adminPage('kursus')"><div class="ico">📚</div><div class="num">${aktif}</div><div class="lbl">Kursus Aktif</div></div>
+      <div class="stat-card blue" onclick="adminPage('kursus')"><div class="ico">🕐</div><div class="num">${akan}</div><div class="lbl">Kursus Akan Datang</div></div>
+      <div class="stat-card gray" onclick="adminPage('kursus')"><div class="ico">✅</div><div class="num">${selesai}</div><div class="lbl">Kursus Selesai</div></div>
+      <div class="stat-card purple" onclick="adminPage('peserta')"><div class="ico">👥</div><div class="num">${DATA.peserta.length}</div><div class="lbl">Jumlah Peserta</div></div>
+      <div class="stat-card red" onclick="adminPage('peserta')"><div class="ico">⚠️</div><div class="num">${belumBayar}</div><div class="lbl">Bayaran Belum Settle</div></div>
+      <div class="stat-card yellow" onclick="adminPage('permohonan')"><div class="ico">📋</div><div class="num">${pmhMenunggu}</div><div class="lbl">Permohonan Menunggu</div></div>
+    </div>
+    ${belumBayar>0||pmhMenunggu>0?`
+    <div class="peringatan" style="margin-bottom:20px;">
+      <h3>⚠️ Memerlukan Perhatian</h3>
+      <ul>
+        ${belumBayar>0?`<li><span>• ${belumBayar} peserta belum membuat bayaran</span><a onclick="adminPage('peserta')">Semak →</a></li>`:''}
+        ${pmhMenunggu>0?`<li><span>• ${pmhMenunggu} permohonan kursus menunggu semakan</span><a onclick="adminPage('permohonan')">Semak →</a></li>`:''}
+      </ul>
+    </div>`:''}
+    <div class="card-grid cols2">
+      <div class="card">
+        <div class="section-title">📚 Kursus Terkini</div>
+        ${DATA.kursus.slice(0,5).map(k=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;">
+            <div><div style="font-weight:600;font-size:13px;">${k.nama}</div><div style="font-size:11px;color:var(--muted);">${k.tmula} · ${k.lokasi}</div></div>
+            <span class="badge badge-${k.status==='Aktif'?'aktif':k.status==='Akan Datang'?'akan-datang':'selesai'}">${k.status}</span>
+          </div>`).join('')}
+        <div style="margin-top:12px;"><button class="btn btn-secondary btn-sm" onclick="adminPage('kursus')">Lihat Semua →</button></div>
+      </div>
+      <div class="card">
+        <div class="section-title">👥 Pendaftaran Terkini</div>
+        ${DATA.peserta.slice(0,5).map(p=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;">
+            <div><div style="font-weight:600;font-size:13px;">${p.nama}</div><div style="font-size:11px;color:var(--muted);">${p.kursus} · ${p.tarikh}</div></div>
+            <span class="badge badge-${p.bayaran==='Telah Bayar'?'bayar':p.bayaran==='Dikecualikan'?'kecuali':'belum'}">${p.bayaran}</span>
+          </div>`).join('')}
+        <div style="margin-top:12px;"><button class="btn btn-secondary btn-sm" onclick="adminPage('peserta')">Lihat Semua →</button></div>
+      </div>
+    </div>`;
+}
+
+function renderAdminKursus() {
+  document.getElementById('admin-kursus').innerHTML = `
+    <div class="page-header">
+      <div><h1>Urus Kursus</h1><p>Senarai semua kursus PSH — ${DATA.kursus.length} kursus</p></div>
+      <button class="btn btn-primary" onclick="showTambahKursus()">+ Tambah Kursus Baharu</button>
+    </div>
+    <div class="filter-bar">
+      <div class="search-bar"><span class="ico">🔍</span><input type="text" id="searchAdminKursus" placeholder="Cari kursus..." oninput="filterAdminKursus()"></div>
+      <select class="form-control" style="width:auto;" id="filterAdminKursusKat" onchange="filterAdminKursus()">
+        <option value="">Semua Kategori</option>
+        <option>Komputer & IT</option><option>Masakan</option><option>Jahitan</option>
+        <option>Keusahawanan</option><option>Kesihatan</option><option>Lain-lain</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Nama Kursus</th><th>Kategori</th><th>Tarikh Mula</th>
+          <th>Lokasi</th><th>Peserta</th><th>Status</th>
+        </tr></thead>
+        <tbody id="adminKursusTable">${renderAdminKursusRows()}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderAdminKursusRows(filter='') {
+  const q = filter.toLowerCase();
+  return DATA.kursus.filter(k=>!q||k.nama.toLowerCase().includes(q)||k.kat.toLowerCase().includes(q)).map(k=>`
+    <tr>
+      <td><div class="td-name">${k.nama}</div><div class="td-sub">${k.penyelaras}</div></td>
+      <td>${k.kat}</td>
+      <td>${k.tmula}</td>
+      <td style="font-size:12px;">${k.lokasi}</td>
+      <td>
+        <div>${k.daftar}/${k.kapasiti}</div>
+        <div class="progress" style="width:80px;margin-top:4px"><div class="progress-bar" style="width:${Math.round(k.daftar/k.kapasiti*100)}%"></div></div>
+      </td>
+      <td>
+        <select class="inline-select" onchange="updateKursusStatus('${k.id}',this.value)">
+          ${['Aktif','Akan Datang','Selesai','Dibatalkan'].map(s=>`<option ${k.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`).join('');
+}
+
+function filterAdminKursus() {
+  const q = document.getElementById('searchAdminKursus').value;
+  const kat = document.getElementById('filterAdminKursusKat').value;
+  const rows = DATA.kursus.filter(k=>
+    (!q||k.nama.toLowerCase().includes(q.toLowerCase())) &&
+    (!kat||k.kat===kat)
+  ).map(k=>`
+    <tr>
+      <td><div class="td-name">${k.nama}</div><div class="td-sub">${k.penyelaras}</div></td>
+      <td>${k.kat}</td><td>${k.tmula}</td><td style="font-size:12px;">${k.lokasi}</td>
+      <td>${k.daftar}/${k.kapasiti}</td>
+      <td><select class="inline-select" onchange="updateKursusStatus('${k.id}',this.value)">
+        ${['Aktif','Akan Datang','Selesai','Dibatalkan'].map(s=>`<option ${k.status===s?'selected':''}>${s}</option>`).join('')}
+      </select></td>
+    </tr>`).join('');
+  document.getElementById('adminKursusTable').innerHTML = rows || '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Tiada kursus dijumpai</td></tr>';
+}
+
+function updateKursusStatus(id, status) {
+  const k = DATA.kursus.find(x=>x.id===id);
+  if(k) k.status = status;
+  showToast('Status kursus dikemaskini!');
+}
+
+function showTambahKursus() {
+  document.getElementById('modalTitle').textContent = 'Tambah Kursus Baharu';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-grid cols2">
+      <div class="form-group" style="grid-column:span 2"><label class="form-label">Nama Kursus *</label><input class="form-control" id="tk_nama"></div>
+      <div class="form-group"><label class="form-label">Kategori *</label>
+        <select class="form-control" id="tk_kat">
+          <option>Komputer & IT</option><option>Masakan</option><option>Jahitan</option>
+          <option>Keusahawanan</option><option>Kesihatan</option><option>Lain-lain</option>
+        </select></div>
+      <div class="form-group"><label class="form-label">Lokasi *</label>
+        <select class="form-control" id="tk_lokasi">
+          <option>Makmal Komputer MPP</option><option>Makmal Komputer MSW</option>
+          <option>Makmal Komputer MBP</option><option>Makmal Komputer MPK</option>
+          <option>Bilik Kuliah 1</option><option>Bilik Kuliah 2</option>
+          <option>Bilik Masakan</option><option>Bilik Jahitan</option><option>Lokasi Luar</option>
+        </select></div>
+      <div class="form-group"><label class="form-label">Tarikh Mula *</label><input class="form-control" type="date" id="tk_tmula"></div>
+      <div class="form-group"><label class="form-label">Tarikh Tamat *</label><input class="form-control" type="date" id="tk_ttamat"></div>
+      <div class="form-group"><label class="form-label">Bilangan Sesi</label><input class="form-control" type="number" id="tk_sesi" value="1"></div>
+      <div class="form-group"><label class="form-label">Kapasiti</label><input class="form-control" type="number" id="tk_kapasiti" value="20"></div>
+      <div class="form-group"><label class="form-label">Yuran (RM)</label><input class="form-control" type="number" id="tk_yuran" value="0"></div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-control" id="tk_status"><option>Akan Datang</option><option>Aktif</option><option>Selesai</option></select></div>
+      <div class="form-group" style="grid-column:span 2"><label class="form-label">Penerangan</label><textarea class="form-control" id="tk_desc"></textarea></div>
+      <div class="form-group"><label class="form-label">Nama Penyelaras</label><input class="form-control" id="tk_peny"></div>
+    </div>`;
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+    <button class="btn btn-primary" onclick="saveTambahKursus()">Simpan Kursus</button>`;
+  document.getElementById('globalModal').classList.remove('hidden');
+}
+
+function saveTambahKursus() {
+  const nama = document.getElementById('tk_nama').value;
+  if (!nama) { alert('Sila isi nama kursus'); return; }
+  DATA.kursus.unshift({
+    id:'KRS-'+Date.now(),
+    nama,
+    kat:document.getElementById('tk_kat').value,
+    desc:document.getElementById('tk_desc').value,
+    tmula:document.getElementById('tk_tmula').value,
+    ttamat:document.getElementById('tk_ttamat').value,
+    sesi:parseInt(document.getElementById('tk_sesi').value)||1,
+    lokasi:document.getElementById('tk_lokasi').value,
+    kapasiti:parseInt(document.getElementById('tk_kapasiti').value)||20,
+    yuran:parseFloat(document.getElementById('tk_yuran').value)||0,
+    penyelaras:document.getElementById('tk_peny').value||'—',
+    status:document.getElementById('tk_status').value,
+    daftar:0
+  });
+  closeModal();
+  renderAdminKursus();
+  showToast('Kursus baharu berjaya ditambah!');
+}
+
+function renderAdminPeserta() {
+  const belumBayar = DATA.peserta.filter(p=>p.bayaran==='Belum Bayar').length;
+  const telahBayar = DATA.peserta.filter(p=>p.bayaran==='Telah Bayar').length;
+  const kecuali = DATA.peserta.filter(p=>p.bayaran==='Dikecualikan').length;
+  document.getElementById('admin-peserta').innerHTML = `
+    <div class="page-header">
+      <div><h1>Urus Peserta</h1><p>${DATA.peserta.length} peserta berdaftar</p></div>
+      <div class="toolbar">
+        <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📥 Eksport CSV</button>
+      </div>
+    </div>
+    <div class="card-grid cols3" style="margin-bottom:16px;">
+      <div class="stat-card yellow"><div class="ico">⚠️</div><div class="num">${belumBayar}</div><div class="lbl">Belum Bayar</div></div>
+      <div class="stat-card green"><div class="ico">✅</div><div class="num">${telahBayar}</div><div class="lbl">Telah Bayar</div></div>
+      <div class="stat-card blue"><div class="ico">🔵</div><div class="num">${kecuali}</div><div class="lbl">Dikecualikan</div></div>
+    </div>
+    <div class="filter-bar">
+      <div class="search-bar"><span class="ico">🔍</span><input type="text" id="searchPeserta" placeholder="Cari peserta..." oninput="filterPeserta()"></div>
+      <select class="form-control" style="width:auto;" id="filterBayaran" onchange="filterPeserta()">
+        <option value="">Semua Status Bayaran</option>
+        <option>Belum Bayar</option><option>Telah Bayar</option><option>Dikecualikan</option>
+      </select>
+      <select class="form-control" style="width:auto;" id="filterKursusP" onchange="filterPeserta()">
+        <option value="">Semua Kursus</option>
+        ${DATA.kursus.map(k=>`<option value="${k.id}">${k.nama}</option>`).join('')}
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Peserta</th><th>No. Tel</th><th>Kursus</th><th>Tarikh Daftar</th><th>Status Bayaran</th></tr></thead>
+        <tbody id="pesertaTable">${renderPesertaRows()}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderPesertaRows(filter='', filterB='', filterK='') {
+  return DATA.peserta.filter(p=>
+    (!filter||p.nama.toLowerCase().includes(filter)||p.tel.includes(filter)) &&
+    (!filterB||p.bayaran===filterB) &&
+    (!filterK||p.kursusId===filterK)
+  ).map(p=>`
+    <tr>
+      <td><div class="td-name">${p.nama}</div><div class="td-sub">${p.ic}</div></td>
+      <td>${p.tel}</td>
+      <td style="font-size:12px;">${p.kursus}</td>
+      <td style="font-size:12px;">${p.tarikh}</td>
+      <td>
+        <select class="inline-select" onchange="updateBayaran('${p.id}',this.value)">
+          ${['Belum Bayar','Telah Bayar','Dikecualikan'].map(s=>`<option ${p.bayaran===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Tiada peserta dijumpai</td></tr>';
+}
+
+function filterPeserta() {
+  const q = document.getElementById('searchPeserta')?.value||'';
+  const b = document.getElementById('filterBayaran')?.value||'';
+  const k = document.getElementById('filterKursusP')?.value||'';
+  document.getElementById('pesertaTable').innerHTML = renderPesertaRows(q.toLowerCase(),b,k);
+}
+
+function updateBayaran(id, status) {
+  const p = DATA.peserta.find(x=>x.id===id);
+  if(p) p.bayaran = status;
+  showToast('Status bayaran dikemaskini!');
+}
+
+function exportCSV() {
+  const h = ['Nama','No IC','No Tel','Email','Kursus','Tarikh Daftar','Status Bayaran'];
+  const rows = DATA.peserta.map(p=>[p.nama,p.ic,p.tel,p.email,p.kursus,p.tarikh,p.bayaran]);
+  const csv = [h,...rows].map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'peserta-psh.csv';
+  a.click();
+  showToast('CSV berjaya dieksport!');
+}
+
+function renderAdminPermohonan() {
+  const menunggu = DATA.permohonan.filter(p=>p.status==='Menunggu Semakan').length;
+  document.getElementById('admin-permohonan').innerHTML = `
+    <div class="page-header">
+      <div><h1>Permohonan Masuk</h1><p>${menunggu>0?`<span style="color:var(--warning);font-weight:700;">${menunggu} permohonan menunggu semakan</span>`:'Semua permohonan telah disemak ✓'}</p></div>
+    </div>
+    <div class="filter-bar">
+      <select class="form-control" style="width:auto;" id="filterPmhStatus" onchange="filterPermohonan()">
+        <option value="">Semua Status</option><option>Menunggu Semakan</option><option>Telah Disemak</option>
+      </select>
+      <select class="form-control" style="width:auto;" id="filterPmhJenis" onchange="filterPermohonan()">
+        <option value="">Semua Jenis</option><option value="Komuniti">Dari Komuniti</option><option value="Penyelaras">Dari Penyelaras</option>
+      </select>
+    </div>
+    <div id="permohonanList">${renderPermohonanList()}</div>`;
+}
+
+function renderPermohonanList(filterS='', filterJ='') {
+  return DATA.permohonan.filter(p=>(!filterS||p.status===filterS)&&(!filterJ||p.jenis===filterJ)).map(p=>`
+    <div class="pmh-card ${p.status==='Menunggu Semakan'?'menunggu':'disemak'}" style="margin-bottom:12px;">
+      <div class="pmh-top">
+        <div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="badge ${p.jenis==='Penyelaras'?'badge-coord':'badge-komuniti'}">${p.jenis==='Penyelaras'?'📚 Penyelaras':'🌐 Komuniti'}</span>
+            <span class="badge badge-${p.status==='Menunggu Semakan'?'menunggu':'disemak'}">${p.status}</span>
+          </div>
+          <h3>${p.kursus}</h3>
+          <div class="pmh-meta">Oleh: <strong>${p.pemohon}</strong> · ${p.tel} · ${p.tarikh}</div>
+          <div class="pmh-detail">
+            <span>📂 ${p.kat}</span>
+            ${p.lokasi?`<span>📍 ${p.lokasi}</span>`:''}
+            ${p.tmula?`<span>📅 ${p.tmula}</span>`:''}
+            ${p.kapasiti?`<span>👥 ${p.kapasiti} peserta</span>`:''}
+          </div>
+          ${p.objektif?`<div class="pmh-objektif"><strong>Objektif:</strong> ${p.objektif}</div>`:''}
+          ${p.catatan?`<div class="pmh-catatan">💬 <strong>Catatan Admin:</strong> ${p.catatan}</div>`:''}
+        </div>
+        <div style="flex-shrink:0;">
+          ${p.status==='Menunggu Semakan'
+            ? `<button class="btn btn-success btn-sm" onclick="showSemakModal('${p.id}')">✅ Tandakan Disemak</button>`
+            : `<div style="color:var(--success);font-size:13px;font-weight:600;">✓ Telah Disemak</div>`}
+        </div>
+      </div>
+    </div>`).join('') || '<div class="empty"><div class="e-ico">📋</div><p>Tiada permohonan</p></div>';
+}
+
+function filterPermohonan() {
+  const s = document.getElementById('filterPmhStatus')?.value||'';
+  const j = document.getElementById('filterPmhJenis')?.value||'';
+  document.getElementById('permohonanList').innerHTML = renderPermohonanList(s,j);
+}
+
+function showSemakModal(id) {
+  const p = DATA.permohonan.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent = 'Tandakan Telah Disemak';
+  document.getElementById('modalBody').innerHTML = `
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Permohonan: <strong>${p.kursus}</strong></p>
+    <div class="form-group"><label class="form-label">Catatan Admin (Pilihan)</label>
+    <textarea class="form-control" id="catatanSemak" placeholder="Contoh: Akan dipertimbangkan untuk sesi akan datang..."></textarea></div>`;
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+    <button class="btn btn-success" onclick="doSemak('${id}')">Sahkan Disemak</button>`;
+  document.getElementById('globalModal').classList.remove('hidden');
+}
+
+function doSemak(id) {
+  const p = DATA.permohonan.find(x=>x.id===id);
+  const catatan = document.getElementById('catatanSemak').value;
+  if(p) { p.status='Telah Disemak'; p.catatan=catatan; }
+  closeModal();
+  renderAdminPermohonan();
+  showToast('Permohonan telah ditanda disemak!');
+}
+
+function renderAdminNotifikasi() {
+  document.getElementById('admin-notifikasi').innerHTML = `
+    <div class="page-header"><div><h1>Notifikasi & Reminder</h1><p>Hantar notifikasi kepada peserta melalui Email</p></div></div>
+    <div id="notifAlert"></div>
+    <div class="notif-tmpl">
+      <div class="tmpl-card active" id="tmpl-Reminder Bayaran" onclick="selectTmpl('Reminder Bayaran')">
+        <div class="t-ico">💰</div><div class="t-name">Reminder Bayaran</div>
+        <div class="t-desc">Ingatkan peserta yang belum bayar</div>
+      </div>
+      <div class="tmpl-card" id="tmpl-Reminder Kursus" onclick="selectTmpl('Reminder Kursus')">
+        <div class="t-ico">📚</div><div class="t-name">Reminder Kursus</div>
+        <div class="t-desc">Ingatkan tentang kursus akan datang</div>
+      </div>
+      <div class="tmpl-card" id="tmpl-Kursus Baharu" onclick="selectTmpl('Kursus Baharu')">
+        <div class="t-ico">🎉</div><div class="t-name">Kursus Baharu</div>
+        <div class="t-desc">Maklumkan kursus baharu dibuka</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="form-grid cols2" style="margin-bottom:0">
+        <div class="form-group"><label class="form-label">Jenis Notifikasi</label>
+          <select class="form-control" id="notifJenis" onchange="selectTmpl(this.value)">
+            <option>Reminder Bayaran</option><option>Reminder Kursus</option><option>Kursus Baharu</option><option>Umum</option>
+          </select></div>
+        <div class="form-group"><label class="form-label">Sasaran</label>
+          <select class="form-control" id="notifSasaran">
+            <option value="semua">Semua Peserta</option>
+            <option value="belum-bayar">Peserta Belum Bayar Sahaja</option>
+            <option value="kursus-tertentu">Peserta Kursus Tertentu</option>
+          </select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Kursus (jika sasaran = kursus tertentu)</label>
+        <select class="form-control" id="notifKursus">
+          <option value="">-- Pilih Kursus --</option>
+          ${DATA.kursus.map(k=>`<option value="${k.id}">${k.nama}</option>`).join('')}
+        </select></div>
+      <div class="form-group"><label class="form-label">Tajuk Email</label>
+        <input class="form-control" id="notifTajuk" placeholder="Contoh: Peringatan Bayaran Yuran Kursus PSH"></div>
+      <div class="form-group"><label class="form-label">Mesej *</label>
+        <textarea class="form-control" id="notifMesej" style="min-height:140px;"></textarea>
+        <p style="font-size:11px;color:var(--muted);margin-top:4px;">Guna <code>{nama}</code> dan <code>{namaKursus}</code> untuk isi automatik</p>
+      </div>
+      <div class="alert alert-info">ℹ️ <span>Notifikasi akan dihantar melalui <strong>Email</strong> kepada peserta yang mempunyai alamat email berdaftar.</span></div>
+      <button class="btn btn-primary" onclick="hantarNotif()">📨 Hantar Notifikasi</button>
+    </div>`;
+  selectTmpl('Reminder Bayaran');
+}
+
+const tmplMesej = {
+  'Reminder Bayaran': 'Assalamualaikum {nama},\n\nIni adalah peringatan bahawa bayaran yuran kursus {namaKursus} anda masih belum diselesaikan.\n\nSila hubungi penyelaras PSH untuk maklumat pembayaran.\n\nTerima kasih.\nUnit PSH KKBPCGP',
+  'Reminder Kursus': 'Assalamualaikum {nama},\n\nSekadar peringatan bahawa kursus {namaKursus} akan bermula tidak lama lagi.\n\nSila pastikan kehadiran anda tepat pada masanya.\n\nTerima kasih.\nUnit PSH KKBPCGP',
+  'Kursus Baharu': 'Assalamualaikum,\n\nUnit PSH KKBPCGP dengan sukacitanya memaklumkan bahawa kursus baharu kini telah dibuka untuk pendaftaran!\n\nLayari portal PSH kami untuk maklumat lanjut.\n\nTerima kasih.\nUnit PSH KKBPCGP',
+  'Umum': ''
+};
+
+function selectTmpl(jenis) {
+  document.querySelectorAll('.tmpl-card').forEach(c=>c.classList.remove('active'));
+  const el = document.getElementById('tmpl-'+jenis);
+  if(el) el.classList.add('active');
+  const mesejEl = document.getElementById('notifMesej');
+  const jenisEl = document.getElementById('notifJenis');
+  if(mesejEl) mesejEl.value = tmplMesej[jenis]||'';
+  if(jenisEl) jenisEl.value = jenis;
+}
+
+function hantarNotif() {
+  const mesej = document.getElementById('notifMesej').value;
+  const jenis = document.getElementById('notifJenis').value;
+  const sasaran = document.getElementById('notifSasaran').value;
+  if (!mesej) { alert('Sila isi mesej notifikasi'); return; }
+  let sasaranPeserta = DATA.peserta;
+  if (sasaran==='belum-bayar') sasaranPeserta = DATA.peserta.filter(p=>p.bayaran==='Belum Bayar');
+  const dgEmail = sasaranPeserta.filter(p=>p.email).length;
+  DATA.logNotif.push({tarikh:new Date().toISOString(),jenis,penerima:dgEmail+' peserta',status:'Berjaya'});
+  document.getElementById('notifAlert').innerHTML = `<div class="alert alert-success">✅ Notifikasi '${jenis}' berjaya dijana untuk <strong>${dgEmail} peserta</strong> yang mempunyai email berdaftar.</div>`;
+  setTimeout(()=>{const el=document.getElementById('notifAlert');if(el)el.innerHTML='';},5000);
+}
+
+// ============================================================
+// COORD PAGES
+// ============================================================
+function coordPage(page) {
+  document.querySelectorAll('.coord-subpage').forEach(p=>p.classList.add('hidden'));
+  document.querySelectorAll('#coordSidebar a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('coord-'+page).classList.remove('hidden');
+  document.getElementById('cs-'+page).classList.add('active');
+
+  const renders = {
+    overview: renderCoordOverview,
+    permohonan: renderCoordPermohonan,
+    status: renderCoordStatus,
+    kursus: renderCoordKursus,
+    peserta: renderCoordPeserta,
+    reminder: renderCoordReminder
+  };
+  if (renders[page]) renders[page]();
+}
+
+// Kursus milik coord (dalam demo, kursus yang ada "Encik" atau "Puan" sebagai penyelaras)
+const coordKursus = () => DATA.kursus.filter(k=>k.penyelaras==='Encik Ahmad'||k.penyelaras==='Puan Siti'||k.penyelaras==='Puan Rohani');
+const coordPeserta = () => {
+  const ids = coordKursus().map(k=>k.id);
+  return DATA.peserta.filter(p=>ids.includes(p.kursusId));
+};
+
+function renderCoordOverview() {
+  const krs = coordKursus();
+  const pst = coordPeserta();
+  const aktif = krs.filter(k=>k.status==='Aktif').length;
+  const myPmh = DATA.permohonan.filter(p=>p.jenis==='Penyelaras');
+  const menunggu = myPmh.filter(p=>p.status==='Menunggu Semakan').length;
+  document.getElementById('coord-overview').innerHTML = `
+    <div class="page-header"><div><h1>Selamat Datang! 👋</h1><p>Dashboard Penyelaras Kursus PSH</p></div></div>
+    <div class="card-grid cols4" style="margin-bottom:20px;">
+      <div class="stat-card blue" onclick="coordPage('kursus')"><div class="ico">📚</div><div class="num">${krs.length}</div><div class="lbl">Kursus Saya</div></div>
+      <div class="stat-card green" onclick="coordPage('kursus')"><div class="ico">✅</div><div class="num">${aktif}</div><div class="lbl">Kursus Aktif</div></div>
+      <div class="stat-card purple" onclick="coordPage('peserta')"><div class="ico">👥</div><div class="num">${pst.length}</div><div class="lbl">Jumlah Peserta</div></div>
+      <div class="stat-card yellow" onclick="coordPage('status')"><div class="ico">🕐</div><div class="num">${menunggu}</div><div class="lbl">Permohonan Menunggu</div></div>
+    </div>
+    <div class="card-grid cols2" style="margin-bottom:20px;">
+      <div class="card" style="cursor:pointer;border:1.5px solid var(--border);" onclick="coordPage('permohonan')">
+        <div style="font-size:22px;margin-bottom:8px;">📝</div>
+        <div style="font-weight:700;font-size:14px;">Mohon Kursus Baharu</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Hantar memo permohonan kursus</div>
+      </div>
+      <div class="card" style="cursor:pointer;border:1.5px solid var(--border);" onclick="coordPage('kursus')">
+        <div style="font-size:22px;margin-bottom:8px;">📚</div>
+        <div style="font-weight:700;font-size:14px;">Kursus Saya</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Urus kursus yang sedang berjalan</div>
+      </div>
+    </div>
+    ${krs.length>0?`
+    <div class="card">
+      <div class="section-title">📚 Kursus Saya</div>
+      ${krs.map(k=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;">
+          <div><div style="font-weight:600;font-size:13px;">${k.nama}</div><div style="font-size:11px;color:var(--muted);">${k.tmula} · ${k.lokasi}</div></div>
+          <span class="badge badge-${k.status==='Aktif'?'aktif':k.status==='Akan Datang'?'akan-datang':'selesai'}">${k.status}</span>
+        </div>`).join('')}
+    </div>`:''}`;
+}
+
+function renderCoordPermohonan() {
+  document.getElementById('coord-permohonan').innerHTML = `
+    <div class="page-header"><div><h1>Mohon Kursus Baharu</h1><p>Borang memo permohonan kursus kepada Unit PSH</p></div></div>
+    <div id="coordPmhAlert"></div>
+    <div class="alert alert-info">📝 <span>Borang ini berfungsi sebagai <strong>memo rasmi</strong> untuk mencadangkan kursus baharu kepada Unit PSH. Pihak PSH akan menyemak dan memaklumkan anda melalui sistem ini.</span></div>
+    <div class="card" id="coordPmhForm">
+      <div class="form-section-title">A. Maklumat Kursus</div>
+      <div class="form-group"><label class="form-label">Nama Kursus yang Dicadangkan *</label><input class="form-control" id="cp_nama" placeholder="Contoh: Kursus Microsoft Excel Peringkat Asas"></div>
+      <div class="form-grid cols2">
+        <div class="form-group"><label class="form-label">Kategori *</label>
+          <select class="form-control" id="cp_kat">
+            <option value="">-- Pilih --</option>
+            <option>Komputer & IT</option><option>Masakan</option><option>Jahitan</option>
+            <option>Keusahawanan</option><option>Kesihatan</option><option>Lain-lain</option>
+          </select></div>
+        <div class="form-group"><label class="form-label">Bilangan Sesi</label><input class="form-control" type="number" id="cp_sesi" placeholder="Contoh: 4"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Objektif / Penerangan *</label><textarea class="form-control" id="cp_obj" placeholder="Terangkan objektif, kandungan, dan faedah kursus ini kepada peserta..."></textarea></div>
+      <div class="form-group"><label class="form-label">Sasaran Peserta</label><input class="form-control" id="cp_sasaran" placeholder="Contoh: Warga emas, ibu tunggal, belia..."></div>
+      <div class="form-section-title" style="margin-top:8px;">B. Cadangan Pelaksanaan</div>
+      <div class="form-grid cols2">
+        <div class="form-group"><label class="form-label">Tarikh Mula Cadangan</label><input class="form-control" type="date" id="cp_tmula"></div>
+        <div class="form-group"><label class="form-label">Tarikh Tamat Cadangan</label><input class="form-control" type="date" id="cp_ttamat"></div>
+        <div class="form-group"><label class="form-label">Lokasi Cadangan</label>
+          <select class="form-control" id="cp_lokasi">
+            <option value="">-- Pilih --</option>
+            <option>Makmal Komputer MPP</option><option>Makmal Komputer MSW</option>
+            <option>Makmal Komputer MBP</option><option>Makmal Komputer MPK</option>
+            <option>Bilik Kuliah 1</option><option>Bilik Kuliah 2</option>
+            <option>Bilik Masakan</option><option>Bilik Jahitan</option><option>Lokasi Luar</option>
+          </select></div>
+        <div class="form-group"><label class="form-label">Kapasiti Peserta</label><input class="form-control" type="number" id="cp_kap" placeholder="Contoh: 20"></div>
+        <div class="form-group"><label class="form-label">Yuran (RM, 0=percuma)</label><input class="form-control" type="number" id="cp_yuran" value="0"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Keperluan Khas / Peralatan</label><textarea class="form-control" id="cp_keperluan" placeholder="Contoh: Makmal komputer, alat memasak, mesin jahit..."></textarea></div>
+      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitCoordPmh()">📨 Hantar Permohonan Kursus</button>
+    </div>`;
+}
+
+function submitCoordPmh() {
+  const nama = document.getElementById('cp_nama').value;
+  const kat = document.getElementById('cp_kat').value;
+  const obj = document.getElementById('cp_obj').value;
+  if (!nama||!kat||!obj) { document.getElementById('coordPmhAlert').innerHTML='<div class="alert alert-danger">⚠️ Sila lengkapkan medan wajib (*).</div>'; return; }
+  DATA.permohonan.unshift({
+    id:'PMH-'+Date.now(),jenis:'Penyelaras',
+    pemohon:'Coord (Demo)',tel:'-',email:'coord@kkbpcgp.edu.my',
+    kursus:nama,kat,objektif:obj,
+    sasaran:document.getElementById('cp_sasaran').value,
+    tmula:document.getElementById('cp_tmula').value,
+    lokasi:document.getElementById('cp_lokasi').value,
+    kapasiti:document.getElementById('cp_kap').value||'',
+    yuran:document.getElementById('cp_yuran').value||0,
+    keperluan:document.getElementById('cp_keperluan').value,
+    status:'Menunggu Semakan',
+    tarikh:new Date().toISOString().split('T')[0],catatan:''
+  });
+  document.getElementById('coordPmhAlert').innerHTML = `<div class="alert alert-success">✅ Permohonan berjaya dihantar! Pihak PSH akan menyemak dan mengambil maklum.</div>`;
+  document.getElementById('coordPmhForm').style.opacity='0.5';
+  document.getElementById('coordPmhForm').style.pointerEvents='none';
+}
+
+function renderCoordStatus() {
+  const myPmh = DATA.permohonan.filter(p=>p.jenis==='Penyelaras');
+  document.getElementById('coord-status').innerHTML = `
+    <div class="page-header"><div><h1>Status Permohonan Saya</h1><p>Semak status permohonan kursus yang telah dihantar</p></div></div>
+    ${myPmh.length===0?'<div class="empty"><div class="e-ico">📋</div><p>Tiada permohonan lagi.</p><button class="btn btn-primary" style="margin-top:16px;" onclick="coordPage(\'permohonan\')">Hantar Permohonan Pertama</button></div>':
+    myPmh.map(p=>`
+      <div class="pmh-card ${p.status==='Menunggu Semakan'?'menunggu':'disemak'}" style="margin-bottom:12px;">
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <span class="badge badge-${p.status==='Menunggu Semakan'?'menunggu':'disemak'}">${p.status==='Menunggu Semakan'?'🕐 ':''} ${p.status}</span>
+        </div>
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;">${p.kursus}</h3>
+        <div class="pmh-meta">📂 ${p.kat} · 📅 Dihantar: ${p.tarikh}</div>
+        <div class="pmh-detail" style="margin-top:8px;">
+          ${p.tmula?`<span>🗓️ Cadangan: ${p.tmula}</span>`:''}
+          ${p.lokasi?`<span>📍 ${p.lokasi}</span>`:''}
+          ${p.kapasiti?`<span>👥 ${p.kapasiti} peserta</span>`:''}
+        </div>
+        ${p.objektif?`<div class="pmh-objektif" style="margin-top:10px;">${p.objektif}</div>`:''}
+        ${p.catatan?`<div class="pmh-catatan" style="margin-top:8px;">💬 <strong>Catatan PSH:</strong> ${p.catatan}</div>`:''}
+      </div>`).join('')}
+    <div style="text-align:center;margin-top:16px;"><button class="btn btn-primary" onclick="coordPage('permohonan')">+ Hantar Permohonan Baharu</button></div>`;
+}
+
+function renderCoordKursus() {
+  const krs = coordKursus();
+  document.getElementById('coord-kursus').innerHTML = `
+    <div class="page-header"><div><h1>Kursus Saya</h1><p>${krs.length} kursus diuruskan oleh anda</p></div></div>
+    ${krs.length===0?'<div class="empty"><div class="e-ico">📚</div><p>Tiada kursus lagi. Kursus yang diwujudkan oleh Admin PSH atas nama anda akan muncul di sini.</p></div>':
+    `<div class="card-grid cols2">${krs.map(k=>`
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:700;color:var(--secondary);background:var(--light);padding:3px 10px;border-radius:99px;">${k.kat}</span>
+          <span class="badge badge-${k.status==='Aktif'?'aktif':k.status==='Akan Datang'?'akan-datang':'selesai'}">${k.status}</span>
+        </div>
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:10px;">${k.nama}</h3>
+        <div style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;margin-bottom:14px;">
+          <span>📅 ${k.tmula} — ${k.ttamat}</span>
+          <span>📍 ${k.lokasi}</span>
+          <span>👥 ${k.daftar}/${k.kapasiti} peserta</span>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-full" onclick="coordPage('peserta')">Lihat Peserta →</button>
+      </div>`).join('')}</div>`}`;
+}
+
+function renderCoordPeserta() {
+  const pst = coordPeserta();
+  const krs = coordKursus();
+  const belumBayar = pst.filter(p=>p.bayaran==='Belum Bayar').length;
+  document.getElementById('coord-peserta').innerHTML = `
+    <div class="page-header"><div><h1>Peserta Kursus Saya</h1><p>${pst.length} peserta</p></div></div>
+    ${belumBayar>0?`<div class="alert alert-warning">⚠️ <span><strong>${belumBayar} peserta</strong> belum membuat bayaran. <a style="cursor:pointer;font-weight:700;text-decoration:underline;" onclick="coordPage('reminder')">Hantar Reminder →</a></span></div>`:''}
+    <div class="filter-bar">
+      <select class="form-control" style="width:auto;" id="filterCoordKursus" onchange="filterCoordPeserta()">
+        <option value="">Semua Kursus Saya</option>
+        ${krs.map(k=>`<option value="${k.id}">${k.nama}</option>`).join('')}
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Peserta</th><th>No. Tel</th><th>Kursus</th><th>Tarikh Daftar</th><th>Status Bayaran</th></tr></thead>
+        <tbody id="coordPesertaTable">${renderCoordPesertaRows()}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderCoordPesertaRows(filterK='') {
+  return coordPeserta().filter(p=>!filterK||p.kursusId===filterK).map(p=>`
+    <tr>
+      <td><div class="td-name">${p.nama}</div></td>
+      <td>${p.tel}</td>
+      <td style="font-size:12px;">${p.kursus}</td>
+      <td style="font-size:12px;">${p.tarikh}</td>
+      <td><span class="badge badge-${p.bayaran==='Telah Bayar'?'bayar':p.bayaran==='Dikecualikan'?'kecuali':'belum'}">${p.bayaran}</span></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Tiada peserta</td></tr>';
+}
+
+function filterCoordPeserta() {
+  const k = document.getElementById('filterCoordKursus')?.value||'';
+  document.getElementById('coordPesertaTable').innerHTML = renderCoordPesertaRows(k);
+}
+
+function renderCoordReminder() {
+  const krs = coordKursus();
+  document.getElementById('coord-reminder').innerHTML = `
+    <div class="page-header"><div><h1>Hantar Reminder</h1><p>Hantar peringatan kepada peserta kursus anda</p></div></div>
+    <div id="coordReminderAlert"></div>
+    <div class="card">
+      <div class="form-group"><label class="form-label">Pilih Kursus *</label>
+        <select class="form-control" id="cr_kursus">
+          <option value="">-- Pilih Kursus --</option>
+          ${krs.map(k=>`<option value="${k.id}">${k.nama}</option>`).join('')}
+        </select></div>
+      <div class="form-group"><label class="form-label">Jenis Reminder</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;">
+          <div class="tmpl-card active" id="cr-tmpl-Reminder Bayaran" onclick="selectCrTmpl('Reminder Bayaran')">
+            <div class="t-ico">💰</div><div class="t-name">Reminder Bayaran</div>
+          </div>
+          <div class="tmpl-card" id="cr-tmpl-Reminder Kursus" onclick="selectCrTmpl('Reminder Kursus')">
+            <div class="t-ico">📚</div><div class="t-name">Reminder Kursus</div>
+          </div>
+          <div class="tmpl-card" id="cr-tmpl-Maklumat Kursus" onclick="selectCrTmpl('Maklumat Kursus')">
+            <div class="t-ico">ℹ️</div><div class="t-name">Maklumat Kursus</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Mesej *</label>
+        <textarea class="form-control" id="cr_mesej" style="min-height:140px;"></textarea>
+        <p style="font-size:11px;color:var(--muted);margin-top:4px;">Guna <code>{nama}</code> dan <code>{namaKursus}</code> untuk isi automatik</p>
+      </div>
+      <button class="btn btn-primary" onclick="hantarReminder()">📨 Hantar Reminder</button>
+    </div>`;
+  selectCrTmpl('Reminder Bayaran');
+}
+
+const crTmpl = {
+  'Reminder Bayaran':'Assalamualaikum {nama},\n\nSekadar peringatan bahawa bayaran yuran kursus {namaKursus} anda belum diselesaikan.\n\nSila hubungi penyelaras untuk maklumat pembayaran.\n\nTerima kasih.',
+  'Reminder Kursus':'Assalamualaikum {nama},\n\nPeringatan: Kursus {namaKursus} akan bermula tidak lama lagi.\n\nSila pastikan kehadiran anda tepat pada masanya.\n\nTerima kasih.',
+  'Maklumat Kursus':'Assalamualaikum {nama},\n\nBerikut adalah maklumat berkaitan kursus {namaKursus}:\n\n[Tambah maklumat di sini]\n\nSebarang pertanyaan, sila hubungi penyelaras.\n\nTerima kasih.'
+};
+
+function selectCrTmpl(jenis) {
+  document.querySelectorAll('[id^="cr-tmpl-"]').forEach(c=>c.classList.remove('active'));
+  const el = document.getElementById('cr-tmpl-'+jenis);
+  if(el) el.classList.add('active');
+  const mesejEl = document.getElementById('cr_mesej');
+  if(mesejEl) mesejEl.value = crTmpl[jenis]||'';
+}
+
+function hantarReminder() {
+  const kId = document.getElementById('cr_kursus')?.value;
+  const mesej = document.getElementById('cr_mesej')?.value;
+  if(!kId) { document.getElementById('coordReminderAlert').innerHTML='<div class="alert alert-danger">⚠️ Sila pilih kursus terlebih dahulu.</div>'; return; }
+  if(!mesej) { document.getElementById('coordReminderAlert').innerHTML='<div class="alert alert-danger">⚠️ Sila isi mesej.</div>'; return; }
+  const pst = DATA.peserta.filter(p=>p.kursusId===kId&&p.email);
+  document.getElementById('coordReminderAlert').innerHTML = `<div class="alert alert-success">✅ Reminder berjaya dijana untuk <strong>${pst.length} peserta</strong> yang mempunyai email berdaftar.</div>`;
+  setTimeout(()=>{ const el=document.getElementById('coordReminderAlert'); if(el) el.innerHTML=''; },5000);
+}
+
+// ============================================================
+// MODAL & TOAST
+// ============================================================
+function closeModal() {
+  document.getElementById('globalModal').classList.add('hidden');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#1e3a5f;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2);';
+  t.textContent = '✓ ' + msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderKursus();
+// Update stats bar
+document.getElementById('statKursusAktif').textContent = DATA.kursus.filter(k=>k.status==='Aktif').length;
+document.getElementById('statPeserta').textContent = DATA.peserta.length;
+</script>
+</body>
+</html>
